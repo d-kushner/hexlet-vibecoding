@@ -1,1 +1,3 @@
 # hexlet-vibecoding
+
+для экспериментов
