@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Баланс · Калькулятор калорий</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1000px,92%);background:#f6f6ef;color:#193e34;font:16px/1.5 Arial,sans-serif}
+header,h2,.line{display:flex;align-items:center;justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #d9dfd6}
+strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+small,p,button,details{color:#586d62}
+h1{font-size:clamp(31px,5vw,52px);letter-spacing:-.045em;margin:38px 0 0;line-height:1.15}
+p{margin:10px 0 28px}
+main{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+form,section{border-radius:26px;padding:clamp(18px,3vw,34px);min-width:0}
+form{background:white;border:1px solid #e3e7de}
+h2{font-size:22px;margin:0 0 21px;letter-spacing:-.5px}
+button{background:none;border:none;cursor:pointer;font-size:14px}
+button:hover{text-decoration:underline}
+fieldset{padding:0;border:0;margin:0;min-width:0}
+legend,label{font-size:14px;font-weight:bold;padding:0}
+.row{display:flex;gap:9px;margin:8px 0 21px}
+label{display:block;flex:1;min-width:0}
+span,input[type=number],select{display:block;width:100%;border:1px solid #d9e0db;border-radius:12px;padding:13px 10px;background:white;color:inherit;font:16px Arial}
+input[type=number],select{margin-top:8px}
+select{margin-bottom:21px}
+input[type=radio]{position:absolute;opacity:0;width:1px}
+span{text-align:center;cursor:pointer;font-size:14px;padding:14px 2px}
+:checked+span{background:#e4f3df;border-color:#43805d;font-weight:bold}
+:focus-visible+span{outline:2px solid teal}
+input:invalid{border-color:#b74027}
+fieldset:last-of-type .row{margin-bottom:0}
+section{background:#123f34;color:white;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+section h2{justify-content:center;margin-bottom:12px}
+.ring{width:min(242px,100%);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ccf486 25%,#ffbb86 25% 55%,#8cd5cb 55%)}
+.center{width:93%;height:93%;border-radius:50%;background:#123f34;display:flex;flex-direction:column;justify-content:center;color:#cee2d9;font-size:14px}
+output{color:white;font-size:45px;letter-spacing:-2px;font-weight:bold;line-height:1.2}
+.line{margin-top:22px;font-size:14px;color:#d5e5de}
+b{display:block;color:white;font-size:20px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#note{margin-top:20px;padding-top:15px;border-top:1px solid #ffffff33;color:#ccf486;font-size:14px}
+details{margin:22px 0;font-size:14px;max-width:780px}
+summary{cursor:pointer;font-weight:bold;margin-bottom:10px}
+@media(max-width:780px){main{grid-template-columns:1fr}h1{margin-top:25px}span{font-size:12px}.row{gap:5px}header small{font-size:11px}label{font-size:13px}}
+</style>
+<header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#153e32"/><path fill="#ccf486" d="M16 26Q4 25 6 12Q18 13 16 26M18 23Q13 8 28 6Q30 20 18 23"/></svg>Баланс</strong><small>Для взрослых · 18+</small></header>
+<h1>Калькулятор калорий</h1>
+<p>Введите свои данные, чтобы узнать примерную норму калорий и БЖУ на день.</p>
+<main>
+<form>
+<h2>Ваши данные <button type="reset">↺ Сбросить</button></h2>
+<fieldset><legend>Пол</legend><div class="row">
+<label><input type="radio" name="sex" value="-161" checked><span>Женский</span></label>
+<label><input type="radio" name="sex" value="5"><span>Мужской</span></label></div></fieldset>
+<div class="row">
+<label>Возраст, лет<input type="number" name="age" required min="18" max="100" value="30"></label>
+<label>Рост, см<input type="number" name="height" required min="100" max="250" step="0.1" value="170"></label>
+<label>Вес, кг<input type="number" name="weight" required min="30" max="350" step="0.1" value="65"></label>
+</div>
+<label>Уровень активности<select name="activity">
+<option value="1.2">Минимальный · сидячая работа</option>
+<option value="1.375">Низкий · 1–3 тренировки в неделю</option>
+<option value="1.55" selected>Средний · 3–5 тренировок в неделю</option>
+<option value="1.725">Высокий · 6–7 тренировок в неделю</option>
+<option value="1.9">Очень высокий · тяжёлый труд</option>
+</select></label>
+<fieldset><legend>Цель</legend><div class="row">
+<label><input type="radio" name="goal" value="0.9"><span>Снижение</span></label>
+<label><input type="radio" name="goal" value="1" checked><span>Поддержание</span></label>
+<label><input type="radio" name="goal" value="1.1"><span>Набор</span></label>
+</div></fieldset>
+</form>
+<section aria-live="polite"><h2>Ваша суточная норма</h2>
+<div class="ring"><div class="center"><output></output>ккал в день</div></div>
+<div class="line"><div><i style="background:#ccf486"></i>Белки<b></b></div><div><i style="background:#ffbb86"></i>Жиры<b></b></div><div><i style="background:#8cd5cb"></i>Углеводы<b></b></div></div>
+<div id="note"></div></section></main>
+<details><summary>Как рассчитывается норма?</summary>
+По формуле Миффлина — Сан Жеора расход в покое равен 10 × вес в кг + 6,25 × рост в см − 5 × возраст. Для женщин вычитаем 161, для мужчин прибавляем 5. Умножаем результат на коэффициент активности от 1,2 до 1,9. Для снижения веса вычитаем 10%, для набора добавляем 10%.<br><br>
+Пример распределения энергии на диаграмме — 25% из белков, 30% из жиров и 45% из углеводов. В грамме белков или углеводов 4 ккал, в грамме жиров 9 ккал. Расчёт ориентировочный. При беременности, грудном вскармливании или заболеваниях обсудите питание с врачом.</details>
+<script>
+const form=document.querySelector('form')
+function update(){
+ const {age,height,weight,activity,sex,goal}=form.elements
+ const base=10*weight.value+6.25*height.value-5*age.value+Number(sex.value)
+ const total=base*activity.value*goal.value
+ const invalid=form.querySelector(':invalid:not(fieldset)')
+ let message=''
+ if(invalid) message=invalid.parentElement.firstChild.textContent+' · от '+invalid.min+' до '+invalid.max
+ else if(total<1200 || (goal.value==='0.9' && weight.value/(height.value/100)**2<18.5)) message='Для этой цели нужна индивидуальная оценка специалиста.'
+ document.querySelector('output').value=message?'—':Math.round(total).toLocaleString('ru-RU')
+ document.querySelectorAll('b').forEach((el,i)=>el.textContent=message?'—':Math.round(total*[.25/4,.30/9,.45/4][i])+' г')
+ document.querySelector('#note').textContent=message||({'0.9':'Дефицит 10%','1':'Поддержание веса','1.1':'Профицит 10%'})[goal.value]
+}
+form.oninput=update
+form.onreset=()=>setTimeout(update,0)
+update()
+</script></html>
