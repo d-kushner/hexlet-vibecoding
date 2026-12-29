@@ -46,6 +46,16 @@ aside h2{margin:0;flex-wrap:wrap;gap:6px}
 aside p{margin:6px 0 0}
 aside details{margin:12px 0 0}
 #bmi{font-size:24px;color:#195c43;letter-spacing:0}
+article{background:white;border:1px solid #e3e7de;border-radius:24px;margin-top:22px;padding:clamp(14px,3vw,30px)}
+article h2{flex-wrap:wrap;gap:10px;margin-bottom:6px}
+article select{width:auto;margin:0;padding:9px}
+article p{margin:6px 0;font-size:14px}
+#meals label{display:grid;grid-template-columns:1fr 70px 16px 92px;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #e3e7de}
+#meals input{margin:0;padding:9px 6px}
+#meals output{font: bold 15px Arial;color:#193e34;letter-spacing:0;text-align:right}
+#balance{margin:14px 0 0;font-weight:bold;color:#195c43}
+#balance.error{color:#a13118}
+@media(max-width:420px){#meals label{grid-template-columns:1fr 58px 14px 80px;gap:3px}}
 </style>
 <header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#153e32"/><path fill="#ccf486" d="M16 26Q4 25 6 12Q18 13 16 26M18 23Q13 8 28 6Q30 20 18 23"/></svg>Баланс</strong><small>Для взрослых · 18+</small></header>
 <h1>Калькулятор калорий</h1>
@@ -78,6 +88,15 @@ aside details{margin:12px 0 0}
 <div class="ring"><div class="center"><output></output>ккал в день</div></div>
 <div class="line"><div><i style="background:#ccf486"></i>Белки<b></b></div><div><i style="background:#ffbb86"></i>Жиры<b></b></div><div><i style="background:#8cd5cb"></i>Углеводы<b></b></div></div>
 <div id="note"></div></section></main>
+<article>
+<h2>Калории по приёмам пищи
+<select id="count" aria-label="Количество приёмов пищи">
+<option value="3">3 приёма</option><option value="4" selected>4 приёма</option><option value="5">5 приёмов</option>
+</select></h2>
+<p>Укажите долю каждого приёма в целых процентах. В сумме должно получиться 100%.</p>
+<div id="meals"></div>
+<p id="balance" role="status"></p>
+</article>
 <aside>
 <h2>Индекс массы тела (ИМТ) <output id="bmi"></output></h2>
 <p id="tip" aria-live="polite"></p>
@@ -95,6 +114,41 @@ aside details{margin:12px 0 0}
 Пример распределения энергии на диаграмме — 25% из белков, 30% из жиров и 45% из углеводов. В грамме белков или углеводов 4 ккал, в грамме жиров 9 ккал. Расчёт ориентировочный. При беременности, грудном вскармливании или заболеваниях обсудите питание с врачом.</details>
 <script>
 const form=document.querySelector('form')
+const count=document.querySelector('#count')
+const meals=document.querySelector('#meals')
+const balance=document.querySelector('#balance')
+const plans={
+ 3:[['Завтрак',30],['Обед',40],['Ужин',30]],
+ 4:[['Завтрак',25],['Обед',40],['Перекус',10],['Ужин',25]],
+ 5:[['Завтрак',25],['Перекус 1',10],['Обед',30],['Перекус 2',10],['Ужин',25]]
+}
+function renderMeals(){
+ meals.innerHTML=plans[count.value].map(([name,share])=>
+  `<label>${name}<input aria-label="${name}, %" type="number" min="0" max="100" required value="${share}"> %<output></output></label>`
+ ).join('')
+ update()
+}
+function distribute(daily,shares){
+ // Оставшиеся калории получают приёмы с наибольшей дробной частью.
+ const products=shares.map(percent=>daily*percent)
+ const amounts=products.map(n=>Math.floor(n/100))
+ const left=daily-amounts.reduce((a,b)=>a+b,0)
+ const order=products.map((_,i)=>i).sort((a,b)=>products[b]%100-products[a]%100)
+ for(const i of order.slice(0,left)) amounts[i]++
+ return amounts
+}
+function updateMeals(daily){
+ const shares=Array.from(meals.querySelectorAll('input'),el=>el.valueAsNumber)
+ const sum=shares.reduce((a,b)=>a+b,0)
+ let warning=''
+ if(meals.querySelector(':invalid')) warning='Введите целые числа от 0 до 100%.'
+ else if(sum!==100) warning=sum+'% · '+(sum<100?'Добавьте ':'Уберите ')+Math.abs(100-sum)+'%'
+ else if(!daily) warning='Для распределения нужна суточная норма. Проверьте данные и цель.'
+ const amounts=warning?null:distribute(daily,shares)
+ meals.querySelectorAll('output').forEach((out,i)=>out.value=amounts?amounts[i]+' ккал':'—')
+ balance.classList.toggle('error',!!warning)
+ balance.textContent=warning||'Итого 100% · '+daily.toLocaleString('ru-RU')+' ккал'
+}
 function update(){
  const {age,height,weight,activity,sex,goal}=form.elements
  const base=10*weight.value+6.25*height.value-5*age.value+Number(sex.value)
@@ -110,11 +164,14 @@ function update(){
  let message=''
  if(invalid) message=invalid.parentElement.firstChild.textContent+' · от '+invalid.min+' до '+invalid.max
  else if(total<1200 || (goal.value==='0.9' && bmi<18.5)) message='Для этой цели нужна индивидуальная оценка специалиста.'
- document.querySelector('output').value=message?'—':Math.round(total).toLocaleString('ru-RU')
+ updateMeals(message?null:Math.round(total))
+ document.querySelector('.center output').value=message?'—':Math.round(total).toLocaleString('ru-RU')
  document.querySelectorAll('b').forEach((el,i)=>el.textContent=message?'—':Math.round(total*[.25/4,.30/9,.45/4][i])+' г')
  document.querySelector('#note').textContent=message||({'0.9':'Дефицит 10%','1':'Поддержание веса','1.1':'Профицит 10%'})[goal.value]
 }
 form.oninput=update
-form.onreset=()=>setTimeout(update,0)
-update()
+count.onchange=renderMeals
+meals.oninput=update
+form.onreset=()=>setTimeout(()=>{count.value='4';renderMeals()},0)
+renderMeals()
 </script></html>
