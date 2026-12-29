@@ -41,6 +41,11 @@ i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 details{margin:22px 0;font-size:14px;max-width:780px}
 summary{cursor:pointer;font-weight:bold;margin-bottom:10px}
 @media(max-width:780px){main{grid-template-columns:1fr}h1{margin-top:25px}span{font-size:12px}.row{gap:5px}header small{font-size:11px}label{font-size:13px}}
+aside{background:#e4f3df;border-radius:24px;margin-top:22px;padding:22px 28px}
+aside h2{margin:0;flex-wrap:wrap;gap:6px}
+aside p{margin:6px 0 0}
+aside details{margin:12px 0 0}
+#bmi{font-size:24px;color:#195c43;letter-spacing:0}
 </style>
 <header><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#153e32"/><path fill="#ccf486" d="M16 26Q4 25 6 12Q18 13 16 26M18 23Q13 8 28 6Q30 20 18 23"/></svg>Баланс</strong><small>Для взрослых · 18+</small></header>
 <h1>Калькулятор калорий</h1>
@@ -73,6 +78,18 @@ summary{cursor:pointer;font-weight:bold;margin-bottom:10px}
 <div class="ring"><div class="center"><output></output>ккал в день</div></div>
 <div class="line"><div><i style="background:#ccf486"></i>Белки<b></b></div><div><i style="background:#ffbb86"></i>Жиры<b></b></div><div><i style="background:#8cd5cb"></i>Углеводы<b></b></div></div>
 <div id="note"></div></section></main>
+<aside>
+<h2>Индекс массы тела (ИМТ) <output id="bmi"></output></h2>
+<p id="tip" aria-live="polite"></p>
+<details><summary>Что показывает ИМТ?</summary>
+ИМТ показывает соотношение веса и роста. Чтобы его вычислить, разделите вес в килограммах на квадрат роста в метрах.
+<ul><li>Менее 18,5 — недостаточная масса тела.</li>
+<li>От 18,5 до 25, не включая 25 — нормальная масса тела.</li>
+<li>От 25 до 30, не включая 30 — избыточная масса тела.</li>
+<li>От 30 — ожирение.</li></ul>
+Категорию определяем до округления. Это ориентир для взрослых. ИМТ не различает мышцы и жировую ткань. При беременности эти границы неприменимы.
+</details>
+</aside>
 <details><summary>Как рассчитывается норма?</summary>
 По формуле Миффлина — Сан Жеора расход в покое равен 10 × вес в кг + 6,25 × рост в см − 5 × возраст. Для женщин вычитаем 161, для мужчин прибавляем 5. Умножаем результат на коэффициент активности от 1,2 до 1,9. Для снижения веса вычитаем 10%, для набора добавляем 10%.<br><br>
 Пример распределения энергии на диаграмме — 25% из белков, 30% из жиров и 45% из углеводов. В грамме белков или углеводов 4 ккал, в грамме жиров 9 ккал. Расчёт ориентировочный. При беременности, грудном вскармливании или заболеваниях обсудите питание с врачом.</details>
@@ -83,9 +100,16 @@ function update(){
  const base=10*weight.value+6.25*height.value-5*age.value+Number(sex.value)
  const total=base*activity.value*goal.value
  const invalid=form.querySelector(':invalid:not(fieldset)')
+ const bmi=invalid ? null : weight.value/(height.value/100)**2
+ document.querySelector('#bmi').value=invalid?'—':bmi.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+' кг/м²'
+ document.querySelector('#tip').textContent=invalid?'Проверьте возраст, рост и вес.':
+   bmi<18.5?'Недостаточная масса тела. Если вес снизился без очевидной причины, обсудите это с врачом.':
+   bmi<25?'Нормальная масса тела. Следите также за самочувствием и регулярностью физической активности.':
+   bmi<30?'Избыточная масса тела. Учитывайте также окружность талии и мышечную массу.':
+   'Ожирение по шкале ИМТ. Обсудите с врачом индивидуальные риски для здоровья.'
  let message=''
  if(invalid) message=invalid.parentElement.firstChild.textContent+' · от '+invalid.min+' до '+invalid.max
- else if(total<1200 || (goal.value==='0.9' && weight.value/(height.value/100)**2<18.5)) message='Для этой цели нужна индивидуальная оценка специалиста.'
+ else if(total<1200 || (goal.value==='0.9' && bmi<18.5)) message='Для этой цели нужна индивидуальная оценка специалиста.'
  document.querySelector('output').value=message?'—':Math.round(total).toLocaleString('ru-RU')
  document.querySelectorAll('b').forEach((el,i)=>el.textContent=message?'—':Math.round(total*[.25/4,.30/9,.45/4][i])+' г')
  document.querySelector('#note').textContent=message||({'0.9':'Дефицит 10%','1':'Поддержание веса','1.1':'Профицит 10%'})[goal.value]
